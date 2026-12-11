@@ -264,6 +264,14 @@ not through Cloudflare. First-load transfer, measured: the storefront moves abou
 "Ducks near …" (`spatial`); the dashboard's threaded Wasm is about 7.3 MB. The Wasm is
 45 MB uncompressed.
 
+## Deploying with ONCE
+
+`Dockerfile.once` builds a single-container variant: Caddy on `:80` (`/quack` to the
+lake, `/up` health check, everything else to the collector). CI pushes it to
+`ghcr.io/dorzey/teal-deal-shop:latest` on merge to main. Set
+`TEAL_DEAL_QUACK_URL=quack:<host>:443` and `TEAL_DEAL_CLIENT_IP_HEADER=CF-Connecting-IP`
+(only safe when the sole route in is a Cloudflare Tunnel).
+
 ## Manual re-runs
 
 Stop the collector first (one process per DuckLake catalog), then e.g.

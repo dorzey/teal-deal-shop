@@ -1,0 +1,22 @@
+# Inside the ONCE image: one port (:80), split by path. TLS ends at Cloudflare.
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	# ONCE's health check
+	handle /up {
+		rewrite * /config
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	# the lake's read-only quack endpoint
+	handle /quack* {
+		reverse_proxy 127.0.0.1:8789
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8787
+	}
+}

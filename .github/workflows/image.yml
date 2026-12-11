@@ -1,0 +1,24 @@
+name: image
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read, packages: write }
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  once:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --build-arg TARGETARCH=amd64 -t teal-deal .
+      - run: docker build -f Dockerfile.once -t "$IMAGE:latest" .
+      - name: smoke test
+        run: |
+          docker run -d --name t -p 8080:80 "$IMAGE:latest"
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/up
+      - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:latest"
