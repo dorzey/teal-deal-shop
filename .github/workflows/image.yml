@@ -16,7 +16,7 @@ jobs:
       - run: docker build -f Dockerfile.once -t "$IMAGE:latest" .
       - name: smoke test
         run: |
-          docker run -d --name t -p 8080:80 "$IMAGE:latest"
+          docker run -d --name smoke -p 8080:80 "$IMAGE:latest"
           curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/up
       - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
