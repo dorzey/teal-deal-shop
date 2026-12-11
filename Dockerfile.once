@@ -1,0 +1,10 @@
+# Teal Deal for ONCE (https://github.com/basecamp/once): one container serving
+# plain HTTP on :80 with a health check on /up. Layers Caddy on the main image.
+#   docker build -t teal-deal . && docker build -f Dockerfile.once -t teal-deal-once .
+ARG BASE=teal-deal
+FROM caddy:2@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7 AS caddy
+
+FROM ${BASE}
+COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
+EXPOSE 80
+CMD ["bash", "deploy/once/start.sh"]
